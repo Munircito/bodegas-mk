@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bodegas MK</title>
+<meta name="theme-color" content="#141922">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bodegas MK">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0d1016;color:#e7eaf0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}.top img{width:48px;height:48px;border-radius:12px}
+.top b{display:block;font-size:20px}.top span{color:#93a0b4;font-size:13px}
+a.card{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#141922;border:1px solid #283041;border-radius:16px;padding:16px}
+a.card:active{transform:scale(.99);border-color:#f5b31a}
+.ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px}
+.c1{background:linear-gradient(135deg,#f5b31a,#e07b12)}.c2{background:linear-gradient(135deg,#3b82f6,#22d3ee)}
+a.card b{display:block;font-size:17px}a.card span{color:#93a0b4;font-size:13px}
+.go{margin-left:auto;color:#64748b;font-size:22px}
+.note{color:#93a0b4;font-size:12.5px;background:#141922;border:1px dashed #283041;border-radius:12px;padding:10px 12px}
+#inst{display:none;width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;color:#1a1405;background:#f5b31a}
+#ios{display:none}
+.st{color:#64748b;font-size:12px;text-align:center}
+</style></head><body><main>
+<div class="top"><img src="/icons/icon-192.png" alt=""><div><b>Bodegas MK</b><span>CD B-CDMK · MK1 y MK2</span></div></div>
+<a class="card" href="/plano3d/"><div class="ic c1">🗺</div><div><b>Plano 3D MK</b><span>Bodegas, PAPEXT, lona y ubicaciones mapeadas</span></div><div class="go">›</div></a>
+<a class="card" href="/picking/"><div class="ic c2">🚜</div><div><b>Picking flow MK</b><span>WMS 3D, flota, simulación y picking flow</span></div><div class="go">›</div></a>
+<button id="inst">⬇ Instalar como app</button>
+<div class="note" id="ios">En iPhone: toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</div>
+<div class="note">Tus cambios (ediciones del plano, mapeos, picking flow) se guardan en este teléfono. El asistente por voz y la nube de Claude solo funcionan dentro de Claude.</div>
+<div class="st" id="st"></div>
+</main>
+<script>
+var dp;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('inst').style.display='block';});
+document.getElementById('inst').onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;document.getElementById('inst').style.display='none';});};
+var sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!sa&&/iphone|ipad|ipod/i.test(navigator.userAgent))document.getElementById('ios').style.display='block';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){document.getElementById('st').textContent='Lista para usar sin conexión · versión 19dace0a';}).catch(function(){});}
+</script></body></html>
