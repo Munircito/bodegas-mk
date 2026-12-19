@@ -2900,8 +2900,9 @@ function setEye3(E){const O=V3.O;O.tx=E.x-O.r*Math.sin(O.ph)*Math.cos(O.th);O.ty
 function walkIn(g){g=g||0;const E=eye3(),O=V3.O;V3.walk=true;V3.feet=V3.fy=g;V3.vy=0;V3.lift=0;O.r=0.6;O.ph=Math.PI/2-0.08;E.y=g+EYE;setEye3(E);toast('Caminando dentro del CD · camina hacia una escalera para subir o bajar · Espacio para volver a elevarte');}
 function walkOut(){const E=eye3(),O=V3.O;V3.walk=false;V3.lift=0;O.r=28;O.ph=1.0;setEye3(E);}
 const typing3=()=>{const a=document.activeElement;return a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);};
-const KEYS3=['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight'];
+const KEYS3=['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{if(!V3.ready||!want3D()||typing3()||e.ctrlKey||e.metaKey||e.altKey||!KEYS3.includes(e.code))return;
+ if(e.code.startsWith('Arrow')){e.preventDefault();if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();}// flechas: mirar (como arrastrar con el mouse), para notebooks sin mouse
  if(e.code==='Space'){e.preventDefault();if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();}
  if(e.code==='KeyW'&&!e.repeat){const t=performance.now();wFast=t-wLast<320;wLast=t;}
  KEY3[e.code]=true;});
@@ -2924,6 +2925,7 @@ function prevWarn3D(on){let w=$('#prevWarn');if(!w){if(!on)return;const st=$('#s
  if(on)w.innerHTML=on===2?'<div>⛔ ¡Te amonestaron!<small>Corriste más de 5 segundos dentro del CD. ¡NO CORRAS!</small></div>':'<div>⚠ ¡NO CORRAS! El prevencionista te está mirando, cuidado.<small>Guarda el celular y bájate las mangas</small></div>';}
 function wasd3D(now){const dt=kT?Math.min(0.1,(now-kT)/1000):0;kT=now;const K=KEY3;const run=!!(V3.walk&&wFast&&K.KeyW&&!_q.x);
  V3.runT=run?(V3.runT||0)+dt:0;if(run&&V3.runT>=5)V3.amonT=now+4000;const pst=run?(V3.runT>=5?2:1):((V3.amonT||0)>now&&!_q.x?2:0);if(pst!==(V3.pst||0)){V3.pst=pst;prevWarn3D(pst);}
+ {const lr=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0),ud=(K.ArrowUp?1:0)-(K.ArrowDown?1:0);if(lr||ud){const O=V3.O;O.th+=lr*1.6*dt;O.ph=clamp(O.ph+ud*1.0*dt,V3.walk?0.3:0.1,V3.walk?2.8:1.47);needDraw=true;}}
  const fw=(K.KeyW?1:0)-(K.KeyS?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0),up=(K.Space?1:0)-((K.ShiftLeft||K.ShiftRight)?1:0);walkFloor3D(dt);if(!fw&&!st&&!up)return;
  const O=V3.O;if(follow){follow=false;syncFollow();}
  const sp=(V3.walk?5.5:Math.max(8,O.r*0.8))*(wFast&&K.KeyW?(V3.walk?2:3):1)*dt,fx=-Math.cos(O.th),fz=-Math.sin(O.th);
@@ -2940,7 +2942,7 @@ function walkFloor3D(dt){if(!V3.walk)return;const E=eye3();let f=V3.feet||0;cons
  V3.feet=f;if(!KEY3.Space&&V3.lift)V3.lift=Math.max(0,V3.lift-4*dt);
  const fy=V3.fy==null?f:V3.fy+(f-V3.fy)*Math.min(1,dt*14);V3.fy=Math.abs(fy-f)<0.002?f:fy;
  const y=V3.fy+EYE+(V3.lift||0);if(Math.abs(E.y-y)>1e-4){E.y=y;setEye3(E);needDraw=true;}}
-setTimeout(()=>{const h=$('#hint3d');if(h)h.textContent+=' · WASD: moverse · Espacio/Shift: subir/bajar · W dos veces: ×3 (caminando: correr ×2) · Baja al piso para caminar; caminando, las escaleras se suben y bajan solas';},0);
+setTimeout(()=>{const h=$('#hint3d');if(h)h.textContent+=' · WASD: moverse · Flechas: mirar · Espacio/Shift: subir/bajar · W dos veces: ×3 (caminando: correr ×2) · Baja al piso para caminar; caminando, las escaleras se suben y bajan solas';},0);
 // ===== Plano cartesiano: coordenadas en metros para dictar ubicaciones (2D y 3D) =====
 // Origen (0,0): esquina de MK1 del lado de la entrada y del muro exterior (abajo a la izquierda en el plano 2D).
 // X crece hacia el patio, MK2 y KLP; Y crece hacia el fondo (PAPEXT). Es el mismo sistema en MK1, MK2 y la vista general.
