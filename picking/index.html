@@ -431,6 +431,7 @@ html,body{overscroll-behavior:none}
  #anP .antop .homebtn{display:grid;width:34px;height:34px}
 }
 </style>
+<style id="mk-solo-sim">#uedBtn,#ued,#wfBtn,#xyBox{display:none!important}</style>
 </head>
 <body>
 <header>
@@ -1926,7 +1927,7 @@ function updHover(sx,sy){
 window.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(!$('#lm').classList.contains('hidden')||!$('#om').classList.contains('hidden'))return;
  if(ED.on&&edKey(e))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
- else if(e.code==='Space'){e.preventDefault();$('#bPlay').click();}
+ else if(e.code==='Space'){if(window.PLANO_SOLO||V3.shown)return;e.preventDefault();$('#bPlay').click();}
  else if(e.key==='f'||e.key==='F'){if(V3.shown)reset3DCam();else fit();}
  else if(e.key==='Escape'){if(pickEntry){pickEntry=false;cv.style.cursor='';toast('Selección de ingreso cancelada');return;}viewWhs().forEach(stopSim);afterSimChange();}});
 
@@ -2676,11 +2677,11 @@ setTimeout(()=>{try{pdfUI();}catch(_){}},0);
 
 // Autoguardado del plano: todo lo que cambias (editor, rumas y calles, mapeo, coordenadas, Wi-Fi) se guarda en tu cuenta además de
 // este navegador, a los segundos de cada cambio. Cada 20 min de trabajo queda un punto de restauración (12, rotando).
-const AS={keys:['mk_ued','mk_map','mk_cll','mk_xy','mk_wifi'],last:'',at:0,doc:null,col:null,st:'local',t:null,busy:false,again:false,rpn:0,rpAt:0,sav:0};
+const AS={off:true,keys:['mk_ued','mk_map','mk_cll','mk_xy','mk_wifi'],last:'',at:0,doc:null,col:null,st:'local',t:null,busy:false,again:false,rpn:0,rpAt:0,sav:0};
 function asSnap(){const o={};AS.keys.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v;}catch(_){}});return JSON.stringify(o);}
 try{AS.at=+localStorage.getItem('mk_auto_at')||0;}catch(_){}
 AS.last=asSnap();
-function asTick(){const s=asSnap();if(s===AS.last)return;AS.last=s;AS.at=Date.now();try{localStorage.setItem('mk_auto_at',String(AS.at));}catch(_){}
+function asTick(){if(AS.off)return;const s=asSnap();if(s===AS.last)return;AS.last=s;AS.at=Date.now();try{localStorage.setItem('mk_auto_at',String(AS.at));}catch(_){}
  if(AS.doc){AS.st='pend';clearTimeout(AS.t);AS.t=setTimeout(asPush,1500);}asUI();}
 setInterval(asTick,2000);
 async function asPush(){if(!AS.doc)return;if(AS.busy){AS.again=true;return;}AS.busy=true;
@@ -2692,7 +2693,7 @@ function asApply(json,msg){let o;try{o=JSON.parse(json);}catch(_){toast('Ese res
  AS.keys.forEach(k=>{try{if(typeof o[k]==='string')localStorage.setItem(k,o[k]);else localStorage.removeItem(k);}catch(_){}});
  const op=UED&&UED.open,tl=UED&&UED.tool;UED=null;try{WF=null;}catch(_){}
  try{const m=JSON.parse(o.mk_map||'null');MP.anc={};Object.assign(MP.anc,MAP_BAKED,(m&&m.anc)||{});MP.ver++;MPC=null;}catch(_){}
- try{const x=JSON.parse(o.mk_xy||'null');XY.on=!!(x&&x.on);XY.pins=x&&Array.isArray(x.pins)?x.pins.filter(p=>isFinite(p.X)&&isFinite(p.Y)).slice(0,300):[];}catch(_){}
+ try{const x=JSON.parse(o.mk_xy||'null');XY.on=false;XY.pins=x&&Array.isArray(x.pins)?x.pins.filter(p=>isFinite(p.X)&&isFinite(p.Y)).slice(0,300):[];}catch(_){}
  const U=ued();U.open=!!op;U.tool=tl||'nav';AS.last=asSnap();staticVer++;V3.buildKey=null;needDraw=true;
  [uedUI,wifiUI,xyUI,mpUI].forEach(f=>{try{f();}catch(_){}});if(msg)toast(msg);return true;}
 const asHora=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());};
@@ -2718,7 +2719,7 @@ async function asLista(){const L=$('#asList');if(!AS.col){L.innerHTML='<div clas
   bt.onclick=()=>{if(!bt.dataset.ok){bt.dataset.ok=1;bt.textContent='¿Volver a '+asHora(r.savedAt)+'? toca otra vez';setTimeout(()=>{delete bt.dataset.ok;bt.textContent=tx;},3000);return;}
    asAntes().then(()=>{if(asApply(r.json,'Plano restaurado al '+asHora(r.savedAt)))L.innerHTML='';});};L.appendChild(bt);});}
 (async()=>{try{if(!(window.claude&&window.claude.use))return;const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;
- const id=await user.id();if(!id)return;const col=db.collection('data/users/'+id),doc=col.doc('plano_auto'),sn=await doc.get(),cache=!!(sn.metadata&&sn.metadata.fromCache);
+ if(AS.off)return;const id=await user.id();if(!id)return;const col=db.collection('data/users/'+id),doc=col.doc('plano_auto'),sn=await doc.get(),cache=!!(sn.metadata&&sn.metadata.fromCache);
  AS.col=col;
  if(sn.exists){const d=sn.data(),at=+d.savedAt||0;AS.rpn=+d.rpn||0;AS.rpAt=+d.rpAt||0;AS.doc=doc;
   if(at>AS.at&&d.json){if(d.json!==AS.last)asApply(d.json,'Plano recuperado de tu cuenta ('+asHora(at)+')');AS.at=at;try{localStorage.setItem('mk_auto_at',String(at));}catch(_){}AS.sav=at;AS.st='ok';}
@@ -2726,10 +2727,33 @@ async function asLista(){const L=$('#asList');if(!AS.col){L.innerHTML='<div clas
  else if(!cache){AS.doc=doc;if(AS.last!=='{}'){if(!AS.at){AS.at=Date.now();try{localStorage.setItem('mk_auto_at',String(AS.at));}catch(_){}}AS.st='pend';asPush();}else AS.st='ok';}
  asUI();}catch(e){}})();
 setTimeout(asUI,300);
+
+// ---- Plano 3D MK → Picking Flow MK: pallets, racks, rumas, calles y ubicaciones mapeadas se editan en el Plano 3D MK y llegan aquí solos ----
+const PLS={slug:'0b29454c-a139-4563-99c2-09c1479eca75',keys:['mk_ued','mk_map','mk_cll'],pend:null,av:0,st:'',t:null};
+function plSim(){try{if(typeof SW!=='undefined'&&SW.on)return true;}catch(_){}try{return WHS.some(w=>SIMS[w]&&!SIMS[w].finished);}catch(_){}return false;}
+function plApply(o){if(!o||typeof o!=='object')return;let base={};try{base=JSON.parse(AS.last||'{}')||{};}catch(_){}
+ const nx=Object.assign({},base);let ch=false;
+ PLS.keys.forEach(k=>{const v=typeof o[k]==='string'?o[k]:null;if((base[k]??null)!==v){ch=true;if(v==null)delete nx[k];else nx[k]=v;}});
+ if(!ch){PLS.pend=null;return;}
+ if(plSim()){PLS.pend=o;if(!PLS.av){PLS.av=1;toast('Hay cambios en el Plano 3D MK: se aplican al detener la simulación');}return;}
+ PLS.pend=null;PLS.av=0;asApply(JSON.stringify(nx),'Plano actualizado desde el Plano 3D MK');}
+setInterval(()=>{if(PLS.pend&&!plSim())plApply(PLS.pend);},3000);
+// misma página web (app instalada): el Plano 3D escribe en el mismo almacenamiento
+addEventListener('storage',e=>{if(!PLS.keys.includes(e.key))return;clearTimeout(PLS.t);PLS.t=setTimeout(()=>{const o={};PLS.keys.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v;}catch(_){}});plApply(o);},300);});
+// claude.ai: el Plano 3D MK se abre oculto y envía su plano cada vez que cambia
+(async()=>{try{if(!(window.claude&&window.claude.use))return;const em=await window.claude.use('embed');if(!em||!em.render)return;
+ const el=document.createElement('div');el.id='plSync';el.title='Plano 3D MK';el.setAttribute('aria-hidden','true');
+ el.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1';
+ el.innerHTML='<a href="https://claude.ai/artifact/2NwP3M5mc4Rvuf9RL7inRA">Plano 3D MK</a>';document.body.appendChild(el);
+ const r=await em.render(el,{server:'Artifacts',tool:'render_artifact',input:{slug:PLS.slug,input:{mk:'sync'}},editable:false});if(!r)return;
+ PLS.st=r.status;if(r.onStatus)r.onStatus(x=>{PLS.st=x&&x.status;});
+ if(r.onMessage)r.onMessage(m=>{let d=m;try{if(typeof d==='string')d=JSON.parse(d);if(d&&d.data&&!d.mk)d=d.data;if(typeof d==='string')d=JSON.parse(d);}catch(_){return;}
+  if(d&&d.mk==='plano'&&d.ls&&typeof d.ls==='object')plApply(d.ls);});
+}catch(e){}})();
 // Cobertura Wi-Fi pintada a mano (verde = buena, amarillo = débil, rojo = sin señal). Capa aparte del layout: se guarda en este navegador
 // en celdas de 1 m, en coordenadas de la vista general, y se muestra u oculta con el switch "📶 Wi-Fi".
 let WF=null;
-function wifiS(){if(!WF){WF={on:true,cells:{},col:'g',r:2,g:5};let o=null;try{o=JSON.parse(localStorage.getItem('mk_wifi')||'null');}catch(_){}if(o){WF.cells=o.cells||{};WF.on=o.on!==false;if(o.g!=null)WF.g=+o.g||0;}else wifiSeed();}return WF;}
+function wifiS(){if(!WF){WF={on:true,cells:{},col:'g',r:2,g:5};let o=null;try{o=JSON.parse(localStorage.getItem('mk_wifi')||'null');}catch(_){}if(o){WF.cells=o.cells||{};WF.on=o.on!==false;if(o.g!=null)WF.g=+o.g||0;}else wifiSeed();WF.on=false;}return WF;}
 // punto de partida (dato del usuario, 15-12-2026): señal grave, entre amarillo y rojo, en MK2 de la P100 a la P155 y en MK1 de la P18 a la P62
 function wifiSeed(){const A=getWH('MK1'),seed=(wh,off,a,b)=>{const G=getWH(wh),ds=(G.docks||[]).filter(d=>{const n=+signNum(d.code);return n>=a&&n<=b;});if(!ds.length)return;
   const ya=Math.min(...ds.map(d=>d.y))-1,yb=Math.max(...ds.map(d=>d.y))+1,xd=ds[0].x;
@@ -2948,7 +2972,8 @@ setTimeout(()=>{const h=$('#hint3d');if(h)h.textContent+=' · WASD: moverse · F
 // Origen (0,0): esquina de MK1 del lado de la entrada y del muro exterior (abajo a la izquierda en el plano 2D).
 // X crece hacia el patio, MK2 y KLP; Y crece hacia el fondo (PAPEXT). Es el mismo sistema en MK1, MK2 y la vista general.
 var XY={on:false,pins:[],cur:null,me:null};try{const o=JSON.parse(localStorage.getItem('mk_xy')||'null');if(o){XY.on=!!o.on;XY.pins=Array.isArray(o.pins)?o.pins.filter(p=>isFinite(p.X)&&isFinite(p.Y)).slice(0,300):[];}}catch(e){}
-function xySave(){try{localStorage.setItem('mk_xy',JSON.stringify({on:XY.on,pins:XY.pins}));}catch(e){}}
+XY.on=false;XY.pick=false;
+function xySave(){return;try{localStorage.setItem('mk_xy',JSON.stringify({on:XY.on,pins:XY.pins}));}catch(e){}}
 const xyH=()=>getWH('MK1').H,xyOff=()=>S.view==='MK2'?getWH('MK1').W+PATIO:0;
 const w2xy=(x,y)=>({X:x+xyOff(),Y:xyH()-y});// coordenada del canvas 2D → X,Y
 const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',',').replace(',0','');
