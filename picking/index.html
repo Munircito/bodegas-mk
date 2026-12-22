@@ -1243,12 +1243,18 @@ function drawExterior2D(c){
  const pal=(x,y,w,h,k)=>{const r=hash(k);c.fillStyle=r<0.3?'#4f72a8':r<0.6?'#a5adb8':'#e2ddd0';c.fillRect(x,y,w,h);c.strokeStyle='rgba(60,45,25,.55)';c.lineWidth=lw(0.6);c.strokeRect(x,y,w,h);};
  // PAPEXT (detrás de MK1 y MK2) con producto paletizado en el piso
  c.fillStyle='#8d9096';c.fillRect(x0,zb,xr-x0,zt-zb);
- const PL=1.2,PW=1.0,G=0.3,xe=x0+187;let i=0;
- for(let x=x0+4;x+PL<xe;x+=PL+G){i++;if(i%9===0){x+=3.5;continue;}let j=0;for(let zz=zt-5;zz-PW>zb+4;zz-=PW+G){j++;if(j%8===0){zz-=3.5;continue;}const key='px'+i+'_'+j;if(hash(key)<0.2)continue;
-  const px=x+PL/2,pz=zz-PW/2;if(enGalpon(px-x0,pz)||enMapa(px,pz)||uedHid(px,pz))continue;pal(x,zz-PW,PL,PW,key+'b0');}}
+ const PL=1.2,PW=1.0,xe=x0+187;
+ // filas ordenadas como en Maps (igual que el 3D): 2 pallets de fondo, pasillo de 1,1 m y caminos de 5 m cada ~36 m
+ const filas=(pre,xa,xb,za,zc,ok)=>{const FD=2*PW+0.15,FG=1.1,PG=0.12;let f=0;for(let z=zc;z-FD>=za;z-=FD+FG,f++){let i=0;for(let x=xa;x+PL<=xb;x+=PL+PG,i++)for(let r=0;r<2;r++){const px=x+PL/2,pz=z-r*(PW+0.15)-PW/2,key=pre+f+'_'+i+'_'+r;
+  if(hash(key)<0.05)continue;if(ok&&!ok(px,pz))continue;if(enMapa(px,pz)||uedHid(px,pz))continue;pal(x,pz-PW/2,PL,PW,key+'b0');}}};
+ {const rc=A.W+PATIO/2,ESP=36,RW=5,camino=x=>{const d=((x-rc)%ESP+ESP)%ESP;return d<RW/2+0.6||d>ESP-RW/2-0.6;};filas('pf',x0+3,xr-2,zb+4,zt-4,(px,pz)=>!camino(px)&&!enGalpon(px-x0,pz));}
+ // franja poniente de MK1 (afuera del muro)
+ {const O=OESTE,a=x0-O.w;c.fillStyle='#8d9096';c.fillRect(a,zb,O.w,A.H+4-zb);filas('wf',a+1,x0-1.2,O.pal[0],O.pal[1]);
+  O.shed.tr.forEach(([za,zz])=>{c.fillStyle='#dcd9cf';c.fillRect(x0-O.shed.x1,za,O.shed.x1-O.shed.x0,Math.min(zz,A.H-1)-za);c.strokeStyle='#5f584c';c.lineWidth=lw(1);c.strokeRect(x0-O.shed.x1,za,O.shed.x1-O.shed.x0,Math.min(zz,A.H-1)-za);});
+  O.sur.forEach(([za,zz])=>{c.fillStyle='#e4e2da';c.fillRect(a+1,za,O.w-10,Math.min(zz,A.H)-za);c.strokeStyle='#5f584c';c.strokeRect(a+1,za,O.w-10,Math.min(zz,A.H)-za);});
+  c.fillStyle='#e5e7eb';c.fillRect(a+6,O.cas[0],4,O.cas[1]-O.cas[0]);}
  const bloques=(pre,xa,xb,za,zc,GX,fit)=>{const BW=7*(PL+0.15),BD=5*(PW+0.15),GZ=3.0;for(let bx=xa;bx+BW<=xb+0.01;bx+=BW+GX)for(let bz=za;bz+BD<=zc;bz+=BD+GZ){const bk=pre+Math.round(bx)+'_'+Math.round(bz);if(hash(bk)<0.08)continue;
   for(let ii=0;ii<7;ii++)for(let jj=0;jj<5;jj++){const key=bk+'_'+ii+'_'+jj;if(hash(key)<0.1)continue;const px=bx+ii*(PL+0.15),pz=bz+jj*(PW+0.15);if(enMapa(px,pz)||uedHid(px,pz))continue;if(fit&&!fit(px+PL,pz+PW/2))continue;pal(px,pz,PL,PW,key+'b0');}}};
- {const xa=xe+3.2,xb=xr-2,BW=7*(PL+0.15),nb=Math.max(2,Math.floor((xb-xa+2.8)/(BW+2.8)));bloques('pk',xa,xb,zb+3,zt-3,(xb-xa-nb*BW)/(nb-1));}
  wtext(c,'PAPEXT',(x0+xr)/2,(zt+zb)/2,4,{color:'rgba(255,255,255,.75)',w:900,min:9});
  // lona (estructura de lona) y, a su izquierda, la zona de carga de máquinas, detrás de MK1
  [[GALPON,'#dcd8cc','Lona'],[ANEXO,'#9a8d74','Carga de máquinas']].forEach(([g,col,t])=>{c.fillStyle=col;c.fillRect(x0+g.x0,g.z0,g.x1-g.x0,g.z1-g.z0);c.strokeStyle='#5f584c';c.lineWidth=lw(1);c.strokeRect(x0+g.x0,g.z0,g.x1-g.x0,g.z1-g.z0);
@@ -1259,7 +1265,7 @@ function drawExterior2D(c){
  // KLP (sigue siendo PAPEXT) al costado de MK2, con techos pegados a la nave
  {c.fillStyle='#8d9096';c.beginPath();c.moveTo(x1+0.3,KLP_Z0);KLP_OUT.forEach(q=>c.lineTo(x1+q[1]+1,q[0]));c.lineTo(x1+0.3,KLP_Z1);c.closePath();c.fill();
   TECHOS_KLP.forEach(t=>{c.fillStyle='#'+t.c.toString(16).padStart(6,'0');c.fillRect(x1+0.3,t.z0,t.w,t.z1-t.z0);});
-  bloques('k',x1+KLP_IN,x1+KLP_OUT[0][1],KLP_Z0+1,KLP_Z1,4.6,(x,z)=>x<=x1+klpOut(z));
+  filas('kf',x1+KLP_IN,x1+KLP_OUT[0][1],KLP_Z0+1,KLP_Z1-1,(x,z)=>x+PL/2<=x1+klpOut(z));
   wtext(c,'KLP · PAPEXT',x1+KLP_IN+18,(KLP_Z0+KLP_Z1)/2,2.6,{rot:-Math.PI/2,color:'rgba(255,255,255,.8)',w:900,min:8});}
  // patio: círculo verde y rejillas de drenaje
  c.strokeStyle='#2f7d4a';c.lineWidth=0.35;c.beginPath();c.arc(A.W+PATIO*0.62,120,2.28,0,7);c.stroke();
@@ -2309,31 +2315,48 @@ function techos3D(L,root,x0,x1,y0){
   const n=Math.max(1,Math.round(ln/10));for(let i=0;i<=n;i++)L.col.push(xi+t.w-0.3,t.h/2,y0+t.z0+0.3+(ln-0.6)*i/n,0.25,t.h,0.25);});
 }
 const enGalpon=(x,z)=>[GALPON,ANEXO].some(g=>x>g.x0-2.5&&x<g.x1+2.5&&z>g.z0-2.5&&z<g.z1+6)||(x>GALPON.x1-1&&x<84.5&&z>GALPON.z0-3&&z<1);// pasillo libre entre el andén 9 y las puertas de la lona
+
+// Franja por fuera del muro poniente de MK1 (Maps): al norte pallets en filas; al medio un galpón angosto pegado al muro (3 tramos),
+// un camino por fuera y una caseta; al sur dos galpones blancos. Medidas tomadas de la foto satelital: aproximadas.
+const OESTE={w:20,shed:{x0:0.6,x1:7.4,h:4.2,tr:[[70,112],[113,155],[156,201]]},pal:[-80,62],sur:[[158,177],[179,198]],cas:[94,99]};
+function oeste3D(L,root,x0,y0,zb,filas){try{const O=OESTE,Hm=getWH('MK1').H,a=x0-O.w,MC={},
+  cj=(x,y,z,sx,sy,sz,col)=>{const q=new THREE.Mesh(V3.geo,MC[col]||(MC[col]=new THREE.MeshLambertMaterial({color:col})));q.position.set(x,y,z);q.scale.set(sx,sy,sz);root.add(q);};
+ const pm=new THREE.Mesh(new THREE.PlaneGeometry(O.w,y0+Hm+4-zb),new THREE.MeshLambertMaterial({color:0x8d9096,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));
+ pm.rotation.x=-Math.PI/2;pm.position.set(a+O.w/2,-0.16,(zb+y0+Hm+4)/2);root.add(pm);
+ filas('wf',a+1,x0-1.2,y0+O.pal[0],y0+O.pal[1]);
+ O.shed.tr.forEach(([za,zz],k)=>{const xa=x0-O.shed.x1,xb=x0-O.shed.x0,z1=y0+Math.min(zz,Hm-1),z0=y0+za,h=O.shed.h;
+  cj((xa+xb)/2,h/2,(z0+z1)/2,xb-xa,h,z1-z0,0xc9c6bc);cj((xa+xb)/2,h+0.1,(z0+z1)/2,xb-xa+0.5,0.2,z1-z0+0.3,k%2?0xe4e1d8:0xdcd9cf);});
+ O.sur.forEach(([za,zz])=>{const xa=a+1,xb=x0-9,z0=y0+za,z1=y0+Math.min(zz,Hm);cj((xa+xb)/2,2.6,(z0+z1)/2,xb-xa,5.2,z1-z0,0xd6d3c9);cj((xa+xb)/2,5.3,(z0+z1)/2,xb-xa+0.4,0.2,z1-z0+0.4,0xeceae3);});
+ cj(a+8,1.3,y0+(O.cas[0]+O.cas[1])/2,4,2.6,O.cas[1]-O.cas[0],0xe5e7eb);
+ const lb=label3D('Franja poniente MK1',{size:1.6});lb.position.set(a+O.w/2,7,y0+40);root.add(lb);}catch(e){console.error('oeste3D',e);}}
 function papext3D(L,root){
  const x0=Math.min(...PANES.map(p=>p.x)),x1=Math.max(...PANES.map(p=>p.x+getWH(p.wh).W)),y0=Math.min(...PANES.map(p=>p.y)),zt=y0-2,zb=y0-84,D=zt-zb,xr=x1+17,cx=(x0+xr)/2;
  {const pm=new THREE.MeshLambertMaterial({color:0x8d9096,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}),c=V3.cor,cuts=c?[[x0,c.x0],[c.x1,xr]]:[[x0,xr]];// el piso del PAPEXT no cubre el patio (que va más abajo)
   cuts.forEach(([a,b])=>{if(b-a<=0)return;const pp=new THREE.Mesh(new THREE.PlaneGeometry(b-a,D),pm);pp.rotation.x=-Math.PI/2;pp.position.set((a+b)/2,-0.16,zt-D/2);pp.userData.low=1;root.add(pp);});}
  const lb=label3D('PAPEXT',{size:3.2});lb.position.set(cx,7,zt-D/2);lb.userData.low=1;root.add(lb);
  techos3D(L,root,x0,x1,y0);
- const PL=1.2,PW=1.0,G=0.3,xe=x0+187;let i=0;
- for(let x=x0+4;x+PL<xe;x+=PL+G){i++;if(i%9===0){x+=3.5;continue;}let j=0;
-  for(let zz=zt-5;zz-PW>zb+4;zz-=PW+G){j++;if(j%8===0){zz-=3.5;continue;}const key='px'+i+'_'+j;if(hash(key)<0.2)continue;
-   const n=1+Math.floor(hash(key+'n')*2.6),px=x+PL/2,pz=zz-PW/2;if(enGalpon(px-x0,pz-y0)||enMapa(px,pz)||uedHid(px,pz))continue;
-   for(let k=0;k<n;k++){const b=k*1.25;L.pal.push(px,b+0.07,pz,PL,0.14,PW);const v=(hash(key+'p'+k)-0.5)*0.1;L.palC.push(0.74+v,0.56+v,0.36+v);
-    const lh=0.9+0.2*hash(key+'h'+k),c=(hash(key+'c'+k)-0.5)*0.1;L.load.push(px,b+0.14+lh/2,pz,PL-0.06,lh,PW-0.06);
-    if(hash(key+'b'+k)<0.2)L.loadC.push(0.16,0.4+c,0.78);else L.loadC.push(0.88+c,0.86+c,0.8+c);}}}
+ const PL=1.2,PW=1.0,xe=x0+187;
+ // Como se ve en Maps: filas de pallets de 2 de fondo, paralelas al frente de las naves, con un pasillo de 1,1 m entre filas,
+ // y caminos de 5 m hacia la línea del tren cada ~36 m (uno es la continuación del patio de maniobras). Cargas azules, grises y beige.
+ const filas=(pre,xa,xb,za,zc,ok)=>{const FD=2*PW+0.15,FG=1.1,PG=0.12;let f=0;
+  for(let z=zc;z-FD>=za;z-=FD+FG,f++){let i=0;for(let x=xa;x+PL<=xb;x+=PL+PG,i++)for(let r=0;r<2;r++){const px=x+PL/2,pz=z-r*(PW+0.15)-PW/2,key=pre+f+'_'+i+'_'+r;
+   if(hash(key)<0.05)continue;if(ok&&!ok(px,pz))continue;if(enMapa(px,pz)||uedHid(px,pz))continue;const n=1+Math.floor(hash(key+'n')*2.3);
+   for(let k=0;k<n;k++){const b=k*1.25;L.pal.push(px,b+0.07,pz,PL,0.14,PW);L.palC.push(0.72,0.55,0.35);const lh=0.9+0.25*hash(key+'h'+k),c=(hash(key+'c'+k)-0.5)*0.08;L.load.push(px,b+0.14+lh/2,pz,PL-0.06,lh,PW-0.06);
+    const q=hash(key+'b'+k);if(q<0.42)L.loadC.push(0.33+c,0.45+c,0.66+c);else if(q<0.7)L.loadC.push(0.62+c,0.66+c,0.72+c);else L.loadC.push(0.88+c,0.86+c,0.8+c);}}}};
+ {const c=V3.cor,rc=c?(c.x0+c.x1)/2:x0+133,RW=5,ESP=36,camino=x=>{const d=((x-rc)%ESP+ESP)%ESP;return d<RW/2+0.6||d>ESP-RW/2-0.6;};
+  filas('pf',x0+3,xr-2,zb+4,zt-4,(px,pz)=>!camino(px)&&!enGalpon(px-x0,pz-y0));}
  // bloques de producto apilado en piso, separados por pasillos; fit(x,z) dice si el pallet cae dentro del terreno
  const bloques=(pre,xa,xb,za,zc,GX,fit)=>{const BW=7*(PL+0.15),BD=5*(PW+0.15),GZ=3.0;
   for(let bx=xa;bx+BW<=xb+0.01;bx+=BW+GX)for(let bz=za;bz+BD<=zc;bz+=BD+GZ){const bk=pre+Math.round(bx)+'_'+Math.round(bz);if(hash(bk)<0.08)continue;
    for(let i=0;i<7;i++)for(let j=0;j<5;j++){const key=bk+'_'+i+'_'+j;if(hash(key)<0.1)continue;const px=bx+i*(PL+0.15)+PL/2,pz=bz+j*(PW+0.15)+PW/2,n=1+Math.floor(hash(key+'n')*2.4);if(enMapa(px,pz)||uedHid(px,pz))continue;if(fit&&!fit(px+PL/2,pz))continue;
     for(let k=0;k<n;k++){const b=k*1.25;L.pal.push(px,b+0.07,pz,PL,0.14,PW);L.palC.push(0.72,0.55,0.35);const lh=0.9+0.25*hash(key+'h'+k),c=(hash(key+'c'+k)-0.5)*0.1;L.load.push(px,b+0.14+lh/2,pz,PL-0.06,lh,PW-0.06);
      const r=hash(key+'b'+k);if(r<0.45)L.loadC.push(0.33+c,0.45+c,0.66+c);else if(r<0.75)L.loadC.push(0.62+c,0.66+c,0.72+c);else L.loadC.push(0.88+c,0.86+c,0.8+c);}}}};
- {const xa=xe+3.2,xb=xr-2,BW=7*(PL+0.15),nb=Math.max(2,Math.floor((xb-xa+2.8)/(BW+2.8)));bloques('pk',xa,xb,zb+3,zt-3,(xb-xa-nb*BW)/(nb-1));}
  // KLP: patio a la derecha de MK2 (sigue siendo PAPEXT), con un camino entre la nave y los pallets
  {const z0=y0+KLP_Z0,z1=y0+KLP_Z1,xi=x1+KLP_IN,sh=new THREE.Shape();sh.moveTo(x1+0.3,-z0);KLP_OUT.forEach(q=>sh.lineTo(x1+q[1]+1,-(y0+q[0])));sh.lineTo(x1+0.3,-z1);sh.closePath();
   const kp=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0x8d9096,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));kp.rotation.x=-Math.PI/2;kp.position.y=-0.16;root.add(kp);
   const kl=label3D('KLP · PAPEXT',{size:3.2});kl.position.set(xi+18,7,(z0+z1)/2);root.add(kl);
-  bloques('k',xi,x1+KLP_OUT[0][1],z0+1,z1,4.6,(x,z)=>x<=x1+klpOut(z-y0));}
+  filas('kf',xi,x1+KLP_OUT[0][1],z0+1,z1-1,(x,z)=>x+PL/2<=x1+klpOut(z-y0));}
+ oeste3D(L,root,x0,y0,zb,filas);
 }
 // Letreros como en la bodega: P colgantes (puertas del WMS), cara de rack en la punta del rack (ej. 19A) y número de pasillo en el muro del fondo
 const SIGNTEX=new Map();
@@ -2637,7 +2660,7 @@ let JSPDF=null;
 function pdfLib(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);if(JSPDF)return JSPDF;
  JSPDF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf&&window.jspdf.jsPDF?ok(window.jspdf.jsPDF):ko(new Error('sin jsPDF'));s.onerror=()=>{JSPDF=null;ko(new Error('No se pudo cargar el generador de PDF (¿sin internet?)'));};document.head.appendChild(s);});return JSPDF;}
 const PDFO={hoja:'a3',corte:true};
-function pdfBounds(){let x0=1e9,x1=-1e9,z1=-1e9;PANES.forEach(p=>{const G=getWH(p.wh);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x+G.W);z1=Math.max(z1,p.y+G.H);});return{x0:x0-14,x1:x1+14,z0:CORZ0-4,z1:z1+12};}
+function pdfBounds(){let x0=1e9,x1=-1e9,z1=-1e9;PANES.forEach(p=>{const G=getWH(p.wh);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x+G.W);z1=Math.max(z1,p.y+G.H);});return{x0:x0-24,x1:x1+14,z0:CORZ0-4,z1:z1+12};}
 function pdfShot(b,maxPx){const R=V3.R,sc=V3.scene,w=b.x1-b.x0,h=b.z1-b.z0,cap=Math.min(maxPx,(R.capabilities&&R.capabilities.maxTextureSize)||4096),k=cap/Math.max(w,h),W=Math.round(w*k),H=Math.round(h*k);
  const cam=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,0.1,400),top=PDFO.corte?6.1:300;cam.position.set((b.x0+b.x1)/2,top,(b.z0+b.z1)/2);cam.up.set(0,0,-1);cam.lookAt((b.x0+b.x1)/2,0,(b.z0+b.z1)/2);cam.near=0.01;cam.far=top+2;cam.updateProjectionMatrix();
  const pr=R.getPixelRatio(),sz=R.getSize(new THREE.Vector2()),fog=sc.fog,bg=sc.background;
