@@ -1249,9 +1249,11 @@ function drawExterior2D(c){
   const cerca=(x,z)=>{const rx=Math.round(x),rz=Math.round(z);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(UPm.has((rx+a)+'|'+(rz+b)))return true;return false;};
   let i=0;for(let x=xa;x+PL<=xb;x+=CX,i++){let f=0,k=0;for(let z=zc-PW/2;z-PW/2>=za;f++){const px=x+PL/2,pz=z,key=pre+i+'_'+f;k++;if(k===NG){k=0;z-=PZ+GG;}else z-=PZ;
    if(hash(key)<0.06)continue;if(ok&&!ok(px,pz))continue;if(enMapa(px,pz)||uedHid(px,pz)||cerca(px,pz))continue;pal(x,pz-PW/2,PL,PW,key+'b0');}}};
- {const rc=A.W+PATIO/2,ESP=36,RW=5,camino=x=>{const d=((x-rc)%ESP+ESP)%ESP;return d<RW/2+0.6||d>ESP-RW/2-0.6;};filas('pf',x0+3,xr-2,zb+4,zt-4,(px,pz)=>!camino(px)&&!enGalpon(px-x0,pz));}
+ {const rc=A.W+PATIO/2,ESP=36,RW=5,camino=x=>{const d=((x-rc)%ESP+ESP)%ESP;return d<RW/2+0.6||d>ESP-RW/2-0.6;};}
+ {const UPm=new Set();try{ued().items.forEach(it=>{if(it.t==='pal')UPm.add(Math.round(it.x)+'|'+Math.round(it.z));});}catch(_){}const cerca=(x,z)=>{const rx=Math.round(x),rz=Math.round(z);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(UPm.has((rx+a)+'|'+(rz+b)))return true;return false;};
+  PAPEXT_SAT.forEach(([xa,xb,T])=>T.forEach(([zn,zs,H],t)=>{for(let j=0;j<H.length;j++){if(!+H[j])continue;const px=x0+xa+0.7+j*1.4;let q=0;for(let z=zs-PW/2-0.1;z-PW/2>=zn;z-=1.2,q++){const key='ps'+xa+'_'+t+'_'+j+'_'+q;if(enGalpon(px-x0,z)||enMapa(px,z)||uedHid(px,z)||cerca(px,z)||hash(key)<0.04)continue;pal(px-PL/2,z-PW/2,PL,PW,key+'b0');}}}));}
  // franja poniente de MK1 (afuera del muro)
- {const O=OESTE,a=x0-O.w;c.fillStyle='#8d9096';c.fillRect(a,zb,O.w,A.H+4-zb);filas('wf',a+1,x0-1.2,O.pal[0],O.pal[1]);
+ {const O=OESTE,a=x0-O.w;c.fillStyle='#8d9096';c.fillRect(a,zb,O.w,A.H+4-zb);filas('wf',a+1,x0-1.2,-6,O.pal[1]);
   O.shed.tr.forEach(([za,zz])=>{c.fillStyle='#dcd9cf';c.fillRect(x0-O.shed.x1,za,O.shed.x1-O.shed.x0,Math.min(zz,A.H-1)-za);c.strokeStyle='#5f584c';c.lineWidth=lw(1);c.strokeRect(x0-O.shed.x1,za,O.shed.x1-O.shed.x0,Math.min(zz,A.H-1)-za);});
   O.sur.forEach(([za,zz])=>{c.fillStyle='#e4e2da';c.fillRect(a+1,za,O.w-10,Math.min(zz,A.H)-za);c.strokeStyle='#5f584c';c.strokeRect(a+1,za,O.w-10,Math.min(zz,A.H)-za);});
   c.fillStyle='#e5e7eb';c.fillRect(a+6,O.cas[0],4,O.cas[1]-O.cas[0]);}
@@ -2325,12 +2327,16 @@ function oeste3D(L,root,x0,y0,zb,filas){try{const O=OESTE,Hm=getWH('MK1').H,a=x0
   cj=(x,y,z,sx,sy,sz,col)=>{const q=new THREE.Mesh(V3.geo,MC[col]||(MC[col]=new THREE.MeshLambertMaterial({color:col})));q.position.set(x,y,z);q.scale.set(sx,sy,sz);root.add(q);};
  const pm=new THREE.Mesh(new THREE.PlaneGeometry(O.w,y0+Hm+4-zb),new THREE.MeshLambertMaterial({color:0x8d9096,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));
  pm.rotation.x=-Math.PI/2;pm.position.set(a+O.w/2,-0.16,(zb+y0+Hm+4)/2);root.add(pm);
- filas('wf',a+1,x0-1.2,y0+O.pal[0],y0+O.pal[1]);
+ filas('wf',a+1,x0-1.2,y0-6,y0+O.pal[1]);
  O.shed.tr.forEach(([za,zz],k)=>{const xa=x0-O.shed.x1,xb=x0-O.shed.x0,z1=y0+Math.min(zz,Hm-1),z0=y0+za,h=O.shed.h;
   cj((xa+xb)/2,h/2,(z0+z1)/2,xb-xa,h,z1-z0,0xc9c6bc);cj((xa+xb)/2,h+0.1,(z0+z1)/2,xb-xa+0.5,0.2,z1-z0+0.3,k%2?0xe4e1d8:0xdcd9cf);});
  O.sur.forEach(([za,zz])=>{const xa=a+1,xb=x0-9,z0=y0+za,z1=y0+Math.min(zz,Hm);cj((xa+xb)/2,2.6,(z0+z1)/2,xb-xa,5.2,z1-z0,0xd6d3c9);cj((xa+xb)/2,5.3,(z0+z1)/2,xb-xa+0.4,0.2,z1-z0+0.4,0xeceae3);});
  cj(a+8,1.3,y0+(O.cas[0]+O.cas[1])/2,4,2.6,O.cas[1]-O.cas[0],0xe5e7eb);
  const lb=label3D('Franja poniente MK1',{size:1.6});lb.position.set(a+O.w/2,7,y0+40);root.add(lb);}catch(e){console.error('oeste3D',e);}}
+// PAPEXT medido en Maps (zoom 20, imagen rectificada a los ejes del plano): por zona entre caminos [x desde, x hasta,
+// tramos [z norte, z sur, alto de cada calle cada 1,4 m]]. Cada calle es una fila de rumas cada 1,2 m a lo largo (como las ubicadas a mano);
+// el alto (pallets) sale del largo de su sombra, que cae hacia el sur; 0 = calle vacía. Medido el 22-12-2026.
+const PAPEXT_SAT=[[-19,-3,[[-85.8,-76.2,"64050266646"],[-74.4,-64.8,"06060626660"],[-62.0,-52.4,"56550426400"],[-48.4,-38.8,"66664006636"],[-35.2,-25.6,"06465506656"],[-22.0,-12.4,"04665262004"]]],[3,85,[[-85.8,-76.2,"2211033554640224633506020045630044036403001040426300040400"],[-74.6,-65.0,"6000030000503600063506500362632604656640410120206006000500"],[-62.7,-53.1,"6020440062600606066060600640000360066406600000666600033630"],[-52.5,-42.9,"6320020032260602210116136060422264040006141000003330000000"]]],[93,121,[[-86.1,-76.5,"04040610632433022654"],[-73.4,-63.8,"44626360566250460000"],[-60.0,-50.4,"20344660635010620036"],[-46.8,-37.2,"62266660630464320203"],[-34.7,-25.1,"20250014600050040260"],[-20.8,-11.2,"24000055500200060060"]]],[127,187,[[-84.5,-74.9,"300404305040450040031646636622202600050000"],[-73.8,-64.2,"535162006200063000206402022200600020040000"],[-60.5,-50.9,"606460640000066550620605010502600623465365"],[-46.6,-37.0,"632344343400465154003500116464604466433333"],[-34.1,-24.5,"006200006053046512600000000402000601060020"],[-21.2,-11.6,"650420416240302050236003000000000000031002"]]],[193,287,[[-86.5,-83.0,"0063430602160044605660361205660600535660000206004000006040000000000"],[-76.7,-67.1,"3636355464000553466606620460205060536554541406146546360206066046000"],[-61.1,-51.5,"6646064664256221206036656604606064360664344321100206652266306246650"],[-47.8,-38.2,"3525633401202063201062266646006506003004264604630064000005066064606"],[-37.7,-28.1,"0031000303220032220112220212224202020002000200300000332050002302030"],[-24.5,-14.9,"2030202362133622360060002223203643160300000033202030003040000000020"]]]];
 function papext3D(L,root){
  const x0=Math.min(...PANES.map(p=>p.x)),x1=Math.max(...PANES.map(p=>p.x+getWH(p.wh).W)),y0=Math.min(...PANES.map(p=>p.y)),zt=y0-2,zb=y0-84,D=zt-zb,xr=x1+17,cx=(x0+xr)/2;
  {const pm=new THREE.MeshLambertMaterial({color:0x8d9096,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}),c=V3.cor,cuts=c?[[x0,c.x0],[c.x1,xr]]:[[x0,xr]];// el piso del PAPEXT no cubre el patio (que va más abajo)
@@ -2347,7 +2353,15 @@ function papext3D(L,root){
    for(let k2=0;k2<n;k2++){const b=k2*1.25;L.pal.push(px,b+0.07,pz,PL,0.14,PW);L.palC.push(0.74,0.56,0.36);const lh=0.95+0.15*hash(key+'h'+k2),c=(hash(key+'c'+k2)-0.5)*0.1;L.load.push(px,b+0.14+lh/2,pz,PL-0.06,lh,PW-0.06);
     const q=hash(key+'b'+k2);if(q<0.15)L.loadC.push(0.33+c,0.45+c,0.66+c);else if(q<0.33)L.loadC.push(0.7+c,0.72+c,0.74+c);else L.loadC.push(0.88+c,0.86+c,0.8+c);}}}};
  {const c=V3.cor,rc=c?(c.x0+c.x1)/2:x0+133,RW=5,ESP=36,camino=x=>{const d=((x-rc)%ESP+ESP)%ESP;return d<RW/2+0.6||d>ESP-RW/2-0.6;};
-  filas('pf',x0+3,xr-2,zb+4,zt-4,(px,pz)=>!camino(px)&&!enGalpon(px-x0,pz-y0));}
+  }
+ {const PZ=1.2,UPm=new Set();try{ued().items.forEach(it=>{if(it.t==='pal')UPm.add(Math.round(it.x)+'|'+Math.round(it.z));});}catch(_){}
+  const cerca=(x,z)=>{const rx=Math.round(x),rz=Math.round(z);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(UPm.has((rx+a)+'|'+(rz+b)))return true;return false;};
+  PAPEXT_SAT.forEach(([xa,xb,T])=>T.forEach(([zn,zs,H],t)=>{for(let j=0;j<H.length;j++){const n0=+H[j];if(!n0)continue;const px=x0+xa+0.7+j*1.4;let q=0;
+   for(let z=zs-PW/2-0.1;z-PW/2>=zn;z-=PZ,q++){const pz=y0+z,key='ps'+xa+'_'+t+'_'+j+'_'+q;if(enGalpon(px-x0,pz-y0)||enMapa(px,pz)||uedHid(px,pz)||cerca(px,pz))continue;if(hash(key)<0.04)continue;
+    const n=Math.max(1,Math.min(6,n0+(hash(key+'v')<0.2?-1:0)));
+    for(let k2=0;k2<n;k2++){const b=k2*1.25;L.pal.push(px,b+0.07,pz,PL,0.14,PW);L.palC.push(0.74,0.56,0.36);const lh=0.95+0.15*hash(key+'h'+k2),c=(hash(key+'c'+k2)-0.5)*0.1;L.load.push(px,b+0.14+lh/2,pz,PL-0.06,lh,PW-0.06);
+     const qq=hash(key+'b'+k2);if(qq<0.45)L.loadC.push(0.36+c,0.44+c,0.62+c);else if(qq<0.62)L.loadC.push(0.7+c,0.72+c,0.74+c);else L.loadC.push(0.88+c,0.86+c,0.8+c);}}}}));}
+
  // bloques de producto apilado en piso, separados por pasillos; fit(x,z) dice si el pallet cae dentro del terreno
  const bloques=(pre,xa,xb,za,zc,GX,fit)=>{const BW=7*(PL+0.15),BD=5*(PW+0.15),GZ=3.0;
   for(let bx=xa;bx+BW<=xb+0.01;bx+=BW+GX)for(let bz=za;bz+BD<=zc;bz+=BD+GZ){const bk=pre+Math.round(bx)+'_'+Math.round(bz);if(hash(bk)<0.08)continue;
