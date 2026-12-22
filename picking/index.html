@@ -2784,7 +2784,13 @@ addEventListener('storage',e=>{if(!PLS.keys.includes(e.key))return;clearTimeout(
 // claude.ai: copia del plano guardada en la base de datos de este artefacto (documento sync/plano), que se actualiza desde el Plano 3D MK;
 // la ven todos (también quien no tiene acceso al Plano 3D MK) y se aplica sola apenas cambia
 (async()=>{try{if(!(window.claude&&window.claude.use))return;const db=await window.claude.use('db');if(!db)return;
- db.doc('sync/plano').onSnapshot(snap=>{try{if(!snap||!snap.exists)return;const d=snap.data()||{},o={};PLS.keys.forEach(k=>{if(typeof d[k]==='string')o[k]=d[k];});if(o.mk_ued)plApply(o);}catch(e){}},()=>{});}catch(e){}})();
+ PLS.db=db; db.doc('sync/plano').onSnapshot(snap=>{try{if(!snap||!snap.exists)return;const d=snap.data()||{},o={};PLS.keys.forEach(k=>{if(typeof d[k]==='string')o[k]=d[k];});if(o.mk_ued)plApply(o);}catch(e){}},()=>{});}catch(e){}})();
+// Botón «Actualizar layout»: trae ya el último layout del Plano 3D MK (claude.ai: la copia sync/plano; página web: el mismo navegador)
+(function(){const st=document.getElementById('stage');if(!st)return;const css=document.createElement('style');css.textContent='#syncBtn{display:none;position:absolute;right:12px;top:92px;z-index:6;background:rgba(15,19,27,.92);color:#e5e7eb;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:600 13px system-ui;cursor:pointer}.v3d #syncBtn{display:block}';document.head.appendChild(css);
+ const b=document.createElement('button');b.id='syncBtn';b.textContent='🔄 Actualizar layout';b.title='Trae el último layout guardado en el Plano 3D MK';st.appendChild(b);
+ b.onclick=async()=>{const o={};try{if(PLS.db){const sn=await PLS.db.doc('sync/plano').get();if(sn&&sn.exists){const d=sn.data()||{};PLS.keys.forEach(k=>{if(typeof d[k]==='string')o[k]=d[k];});}}
+   else PLS.keys.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v;});}catch(_){}
+  if(!o.mk_ued){toast('No encontré un layout guardado del Plano 3D MK');return;}const prev=AS.last;plApply(o);if(AS.last===prev&&!PLS.pend)toast('El layout ya está al día con el Plano 3D MK');};})();
 // claude.ai: el Plano 3D MK se abre oculto y envía su plano cada vez que cambia
 (async()=>{try{if(!(window.claude&&window.claude.use))return;const em=await window.claude.use('embed');if(!em||!em.render)return;
  const el=document.createElement('div');el.id='plSync';el.title='Plano 3D MK';el.setAttribute('aria-hidden','true');
@@ -2878,6 +2884,22 @@ function build3D(){
   const ptm=new THREE.MeshLambertMaterial({map:ptx});V3.ptm=ptm;
   {// línea amarilla del eje en tramos de 2 m: así cada tramo baja con el piso del patio (rampa y desnivel) y no queda en el aire
    const lg=new THREE.PlaneGeometry(0.25,2.02),lm=new THREE.MeshBasicMaterial({color:0xcaa20f});for(let z=-10;z<H-10;z+=2){const ln=new THREE.Mesh(lg,lm);ln.rotation.x=-Math.PI/2;ln.position.set(A.W+PATIO/2,0.03,z+1);root.add(ln);}}
+  // Romana a la salida del patio (foto del 22-12-2026): pórtico gris oscuro sobre las pistas con letreros «No Pesar», «Romana» y «Salida»,
+  // caseta de control bajo el pórtico, plataforma de pesaje en la pista del medio, canaleta con rejilla y conos. Medidas aproximadas.
+  try{const zE=H-10,xR=A.W+PATIO-1,xL=xR-26,zP0=zE-8,zP1=zE-1,hP=5.6,MR={},
+    bx=(x,y,z,sx,sy,sz,col)=>{const q=new THREE.Mesh(V3.geo,MR[col]||(MR[col]=new THREE.MeshLambertMaterial({color:col})));q.position.set(x,y,z);q.scale.set(sx,sy,sz);root.add(q);return q;};
+   bx((xL+xR)/2,hP,(zP0+zP1)/2,xR-xL,0.35,zP1-zP0,0x2b3138);bx((xL+xR)/2,hP-0.45,zP0,xR-xL,0.9,0.12,0x23282e);
+   [xL+0.3,(xL+xR)/2,xR-0.3].forEach(x=>[zP0+0.4,zP1-0.4].forEach(z=>bx(x,hP/2,z,0.3,hP,0.3,0x1f2937)));
+   [['Salida',xL+4.5],['Romana',(xL+xR)/2-1],['No Pesar',xR-4.5]].forEach(([t,x])=>{bx(x,hP-0.45,zP0-0.08,3.2,0.62,0.06,0x111827);bx(x+1.45,hP-0.45,zP0-0.12,0.28,0.62,0.04,0xfacc15);const lb=label3D(t,{size:0.5,bg:'#111827',color:'#ffffff'});lb.position.set(x,hP-1.25,zP0-0.3);root.add(lb);});
+   // caseta de control
+   bx(xR-8,1.35,zE-4.5,3.2,2.7,3.6,0x30363d);bx(xR-8,1.7,zE-6.33,2.6,1.1,0.06,0x9fb6c8);bx(xR-8,2.75,zE-4.5,3.6,0.15,4.0,0x1f2937);
+   // plataforma de pesaje (18 x 3,2 m) en la pista del medio
+   const xm=(xL+xR)/2-1;bx(xm,0.09,zE-10,3.3,0.18,18,0x6b7280);bx(xm,0.19,zE-10,3.0,0.02,17.6,0x8b929b);[-1,1].forEach(k=>bx(xm+k*1.72,0.12,zE-10,0.14,0.24,18.2,0xfacc15));
+   const lr=label3D('Romana',{size:0.9});lr.position.set(xm,2.6,zE-12);root.add(lr);
+   // canaleta con rejilla hacia la salida y conos
+   bx(xm-5.2,0.025,zE-30,0.55,0.03,40,0x3b2a22);
+   [[xm-4.2,zP0-1.2],[xm-4.2,zP0+1.5],[xm+4.6,zP0-1],[xm+4.6,zP0+1.6]].forEach(([x,z])=>{bx(x,0.35,z,0.28,0.7,0.28,0xf97316);bx(x,0.42,z,0.3,0.1,0.3,0xffffff);});
+  }catch(e){console.warn('romana',e);}
   {const cr=new THREE.Mesh(new THREE.RingGeometry(2.1,2.45,48),new THREE.MeshBasicMaterial({color:0x2f7d4a}));cr.rotation.x=-Math.PI/2;cr.position.set(A.W+PATIO*0.62,0.035,120);root.add(cr);
    [A.W+6.5,A.W+PATIO-6.5].forEach(x=>{const dr=new THREE.Mesh(new THREE.PlaneGeometry(0.5,H-30),new THREE.MeshBasicMaterial({color:0x3a2f2a}));dr.rotation.x=-Math.PI/2;dr.position.set(x,0.03,H/2-10);root.add(dr);});}// rejillas de drenaje
   const pl=label3D('Patio de maniobras',{size:2});pl.position.set(A.W+PATIO/2,2,H/2-10);root.add(pl);papext3D(L,root);}
