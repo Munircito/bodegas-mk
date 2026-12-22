@@ -2781,6 +2781,10 @@ function plApply(o){if(!o||typeof o!=='object')return;let base={};try{base=JSON.
 setInterval(()=>{if(PLS.pend&&!plSim())plApply(PLS.pend);},3000);
 // misma página web (app instalada): el Plano 3D escribe en el mismo almacenamiento
 addEventListener('storage',e=>{if(!PLS.keys.includes(e.key))return;clearTimeout(PLS.t);PLS.t=setTimeout(()=>{const o={};PLS.keys.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v;}catch(_){}});plApply(o);},300);});
+// claude.ai: copia del plano guardada en la base de datos de este artefacto (documento sync/plano), que se actualiza desde el Plano 3D MK;
+// la ven todos (también quien no tiene acceso al Plano 3D MK) y se aplica sola apenas cambia
+(async()=>{try{if(!(window.claude&&window.claude.use))return;const db=await window.claude.use('db');if(!db)return;
+ db.doc('sync/plano').onSnapshot(snap=>{try{if(!snap||!snap.exists)return;const d=snap.data()||{},o={};PLS.keys.forEach(k=>{if(typeof d[k]==='string')o[k]=d[k];});if(o.mk_ued)plApply(o);}catch(e){}},()=>{});}catch(e){}})();
 // claude.ai: el Plano 3D MK se abre oculto y envía su plano cada vez que cambia
 (async()=>{try{if(!(window.claude&&window.claude.use))return;const em=await window.claude.use('embed');if(!em||!em.render)return;
  const el=document.createElement('div');el.id='plSync';el.title='Plano 3D MK';el.setAttribute('aria-hidden','true');
