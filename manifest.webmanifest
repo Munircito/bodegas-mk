@@ -1,7 +1,7 @@
 {
- "name": "Bodegas MK",
- "short_name": "Bodegas MK",
- "description": "Plano 3D MK y Picking flow MK (CD B-CDMK) en el teléfono",
+ "name": "Gemelo B-CDMK",
+ "short_name": "Gemelo B-CDMK",
+ "description": "Plano 3D MK y Gemelo CD MK (CD B-CDMK) en el teléfono",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
@@ -39,7 +39,7 @@
    ]
   },
   {
-   "name": "Picking flow MK",
+   "name": "Gemelo CD MK",
    "url": "/picking/",
    "icons": [
     {

@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Picking flow MK">
-<title>Picking flow MK</title>
+<meta name="apple-mobile-web-app-title" content="Gemelo CD MK">
+<title>Gemelo CD MK</title>
 <meta name="claude:search" content="Simulador de picking flow y WMS 3D de las bodegas MK1 y MK2 (CD B-CDMK): layout, flota, simulación con datos de Körber.">
 <script defer src="/vendor/three.min.js" onerror="window.__noThree=true"></script>
 <style>
@@ -113,7 +113,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .lg{width:22px;height:10px;flex:none;border-radius:3px}
 #tip{position:absolute;display:none;pointer-events:none;background:#0f141c;border:1px solid #33405a;border-radius:9px;padding:7px 9px;font-size:12px;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #tip .g{color:#86efac}
-#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;background:#0f141c;border:1px solid #33405a;border-radius:10px;padding:8px 14px;font-size:13px;transition:.25s;pointer-events:none;max-width:80%;text-align:center;z-index:5}
+#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;background:#0f141c;border:1px solid #33405a;border-radius:10px;padding:8px 14px;font-size:13px;transition:.25s;pointer-events:none;max-width:80%;text-align:center;z-index:80}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(3,6,10,.6);display:grid;place-items:center;z-index:20;padding:16px}
 .modal.hidden{display:none}
@@ -432,13 +432,14 @@ html,body{overscroll-behavior:none}
 }
 </style>
 <style id="mk-solo-sim">#uedBtn,#ued,#wfBtn,#xyBox{display:none!important}</style>
+<style id="mk-gemelo">#anP .anerr{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:13px;line-height:1.45;color:#fecaca}#anP .anerr .anbtn{margin-top:8px}#anP .anwhat{font-size:12.5px;line-height:1.5;color:#cbd5e1;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:8px 10px;margin:6px 0 10px}</style>
 </head>
 <body>
 <header>
  <a class="homebtn" href="/" title="Inicio">⌂</a>
  <div class="brand">
   <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1405" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V5M3 13h7l3 4v3M3 20h12M17 20V4M17 9h4M17 14h4"/><circle cx="7" cy="20" r="1.4"/></svg></div>
-  <div><b>Picking Flow MK</b><span>Simulador de recorrido con grúa reach · planos B-CDMK y A02 Rev09</span></div>
+  <div><b>Gemelo CD MK</b><span>Simulador de recorrido con grúa reach · planos B-CDMK y A02 Rev09</span></div>
  </div>
  <div class="tabs" id="tabs"><button data-v="MK1">MK1</button><button data-v="MK2">MK2</button><button data-v="ALL">Vista general</button></div>
  <div class="spacer"></div>
@@ -3324,7 +3325,7 @@ function cardFlota(){
 }
 
 // ---------- Simulación WMS: liberación, priorización a puerta, corte UOM, capacidad y reabastecimiento ----------
-const SW={saldo:false,est:'actual',ast:true,cmp:null,cab:[],phys:true,tx:20,on:false,day:null,T:0,speed:20,play:true,lead:20,lib:'sepel',flo:'flota',arm:'llenar',src:'MK1',maxMq:4,areaRule:true,pol:'real',maxLin:10,contra:true,units:[],tasks:[],doors:{},rd:{},stock:{},k:{},follow:-1,trucks:[],lbl:{},lblT:0,init:false};
+const SW={saldo:false,est:'actual',ast:true,cmp:null,cab:[],phys:true,tx:20,on:false,day:null,T:0,speed:20,play:true,lead:20,lib:'sepel',flo:'flota',arm:'llenar',src:'log',maxMq:4,areaRule:true,pol:'real',maxLin:10,contra:true,units:[],tasks:[],doors:{},rd:{},stock:{},k:{},follow:-1,trucks:[],lbl:{},lblT:0,init:false};
 const ROLE={reach:'reach',contra:'horq',horq:'horq',tpel:'tpel',apil:'apil'};
 const CAPPAL={reach:1,horq:1,contra:1,tpel:2,apil:1};
 // UOM pallet de cada SKU (maestro de artículos SAP, UNIDADES_X_PALLET, en cajas o UN). Si falta, se estima con la ubicación de rack más llena de ese SKU en la foto de stock.
@@ -3342,7 +3343,7 @@ function swInit(){
   if(rem>0.0005&&SW.saldo&&A.upp&&lvOf(loc)>1&&areaTipo(loc)==='reach'){const qq=q-npl*A.upp;tasks.push({id:tasks.length,ln:i,tipo:'PL',loc,sku,wh,ruta,ped,rel,real,tdr,tpk:t,frac:1,kg:kgPal,q:qq,cases:qq,sal:Math.max(0,A.upp-qq),st:'pend'});}
   else if(rem>0.0005)tasks.push({id:tasks.length,ln:i,tipo:'CJ',loc,sku,wh,ruta,ped,rel,real,tdr,tpk:t,frac:rem,kg:kg*(rem/Math.max(frac,1e-9)),q:q-npl*(A.upp||0),cases:cases*(rem/Math.max(frac,1e-9)),st:'pend'});});
  tasks.sort((a,b)=>a.rel-b.rel);tasks.forEach((t,i)=>t.id=i);
- if(SW.src&&SW.src!=='log'){tasks.length=0;swTasksFlujo(tasks);if(!tasks.length){core.toast(SW.src==='flujo'?'Tu picking flow no tiene ubicaciones con stock. Para simular un día real, en «Qué pickear» elige «Pedidos reales del día (log)».':'No hay ubicaciones con stock para pickear en '+(SW.src==='ambas'?'MK1 y MK2':SW.src));return false;}}
+ if(SW.src&&SW.src!=='log'){tasks.length=0;swTasksFlujo(tasks);if(!tasks.length){core.toast(SW.err=SW.src==='flujo'?'Tu picking flow no tiene ubicaciones con stock, así que no hay nada que vaciar. Para repetir un día real, en «Qué simular» elige «Día real».':'No hay ubicaciones con stock para pickear en '+(SW.src==='ambas'?'MK1 y MK2':SW.src));return false;}}
  SW.tasks=tasks;SW.nLines=L.length;SW.rd={};SW.doors={};SW.stock={};SW.k={gap:{},otra:0,match:0,rel:0,pick:0,door:0,trips:0,linTrip:0,kgTrip:0,rp:0,rpPend:0,cyc:0,cycN:0,busy:{},tot:{},lift:{}};SW.cab=[];AW.clear();
  {const RN=C().S.racks||{};SW.k.fuera=(D.wms_lineas[SW.day]||[]).filter(l=>{if(R.has(l[1]))return false;const k=l[1].startsWith('2RS')?'2RS':l[1].slice(0,2),n=(RN[k]||{}).n;return n&&lvOf(l[1])>n;}).length;}
  // flota activa por bodega (proporcional a las líneas de cada bodega si no tiene bodega fija)
@@ -3857,8 +3858,10 @@ function cardWms(){
  const days=Object.keys(D.wms_lineas||{});if(!days.length)return '<p class="annote">Carga en 📥 Datos las transacciones 301, 322 y 305 de un día para simular su picking exacto.</p>';
  if(!SW.day)SW.day=days.reduce((a,b)=>D.wms_lineas[b].length>D.wms_lineas[a].length?b:a);
  if(AN.minTop&&SW.on)return `<div class="ancompact"><b id="swClock">${hhmm(SW.T)}</b><button class="anmini" data-a="swplay" title="Pausa / seguir">${SW.play?'⏸':'▶'}</button><select id="swSpd">${[5,10,20,60,120].map(v=>`<option value="${v}"${v===SW.speed?' selected':''}>${v}×</option>`).join('')}</select><span id="swKc"></span><button class="anmini" data-a="tiny" title="Minimizar más: solo esta barra">▁</button><button class="anmini" data-a="mintop" title="Ver el panel completo">⤢</button></div>`;
- return `<div class="anh"><span>Simulación WMS</span><small>${SW.src&&SW.src!=='log'?'vaciado con el picking flow':'demanda real del '+esc(SW.day)}</small></div>
- <div class="anrow2"><span>Qué pickear</span><select id="swSrc"><option value="MK1"${SW.src==='MK1'?' selected':''}>Todas las ubicaciones de MK1 (WS01B → RS19A, sísmico)</option><option value="MK2"${SW.src==='MK2'?' selected':''}>Todas las ubicaciones de MK2 (sísmico)</option><option value="ambas"${SW.src==='ambas'?' selected':''}>Todas las de MK1 y MK2</option><option value="flujo"${SW.src==='flujo'?' selected':''}>Las de mi picking flow actual</option><option value="log"${(SW.src||'log')==='log'?' selected':''}>Pedidos reales del día (log)</option></select></div>
+ const _vac={MK1:'todas las ubicaciones de MK1',MK2:'todas las ubicaciones de MK2',ambas:'todas las ubicaciones de MK1 y MK2',flujo:'las ubicaciones de tu picking flow'};const _real=!SW.src||SW.src==='log';
+ return `<div class="anh"><span>Simular un día</span><small>${_real?'día real '+esc(SW.day):'prueba de vaciado'}</small></div>
+ <div class="anwhat">${_real?`<b>Día real:</b> repite en el gemelo del CD lo que pasó el ${esc(SW.day)}. El WMS libera cada pedido a su hora real, toda la flota lo pickea, lo lleva a su puerta y hace el reabastecimiento. Abajo ves si con las reglas elegidas se habría entregado más o menos que en la realidad.`:`<b>Prueba de vaciado:</b> no usa pedidos reales. Toda la flota saca el stock de ${_vac[SW.src]||'las ubicaciones elegidas'}, de arriba hacia abajo, para medir cuánto se demora. Para repetir un día real elige «Día real» en «Qué simular».`}</div>
+ <div class="anrow2"><span>Qué simular</span><select id="swSrc"><optgroup label="Día real (recomendado)"><option value="log"${(SW.src||'log')==='log'?' selected':''}>Día real: pedidos de Körber del día elegido</option></optgroup><optgroup label="Prueba de vaciado (sin pedidos reales)"><option value="flujo"${SW.src==='flujo'?' selected':''}>Vaciar las ubicaciones de mi picking flow</option><option value="MK1"${SW.src==='MK1'?' selected':''}>Vaciar todas las ubicaciones de MK1 (WS01B → RS19A)</option><option value="MK2"${SW.src==='MK2'?' selected':''}>Vaciar todas las ubicaciones de MK2</option><option value="ambas"${SW.src==='ambas'?' selected':''}>Vaciar todas las de MK1 y MK2</option></optgroup></select></div>
  <div class="ancr"><select id="swDay">${days.map(d=>`<option${d===SW.day?' selected':''}>${d}</option>`).join('')}</select><b id="swClock">${hhmm(SW.T)}</b><button class="anmini" data-a="swplay">${SW.on&&SW.play?'⏸':'▶'}</button><select id="swSpd">${[5,10,20,60,120].map(v=>`<option value="${v}"${v===SW.speed?' selected':''}>${v}×</option>`).join('')}</select></div>
  <details class="anacc"><summary>Reglas de la simulación</summary>
   <div class="anrow2"><span>Asignación de puerta</span><select id="swPol"><option value="real"${SW.pol==='real'?' selected':''}>Puerta real (Körber, transacción 322)</option><option value="ruta"${SW.pol==='ruta'?' selected':''}>Por ruta, balanceando carga</option><option value="cercana"${SW.pol==='cercana'?' selected':''}>Puerta más cercana al pick</option></select></div>
@@ -3877,6 +3880,7 @@ function cardWms(){
   <p class="annote">Cada línea del log se libera a la hora real en que llegó al WMS (SEPEL: integración desde SAP; la mediana es ~22 h antes del pick, así que el turno parte con backlog) y el WMS le asigna puerta; las más antiguas tienen prioridad. La simulación parte a la hora del primer pick real del día. La UOM pallet es la de cada SKU (maestro de artículos SAP: 25 o 40 cajas en cerámicas y porcelanatos, 72 o 100 unidades en grifería…); si el SKU no la trae, se estima con su ubicación de rack más llena y, si tampoco, se usa «Cajas por pallet». Cada línea ocupa su cantidad ÷ UOM pallet de su SKU (ej.: 25 llaves de una UOM de 100 = ¼ de pallet). Horquilla y contrabalanceada: capacidad máxima de 1 pallet; van sumando esas fracciones de la misma puerta, aunque sean de distintos SKU, hasta llenar las uñas (o su peso máximo), y al llenarse van a la puerta asignada a descargar antes de seguir pickeando. Corte UOM: los pallets completos van solos; las cajas se suman a un pallet en armado para la misma puerta hasta llenar el pallet (traspaleta: 2 pallets) o el peso máximo de la máquina. Reach llega a cualquier nivel; horquilla y contrabalanceada hasta su elevación máxima; traspaleta solo nivel 1. Cada ubicación guarda máximo 1 pallet: si a la ubicación de piso no le alcanza, primero una reach la reabastece desde la reserva del mismo SKU. Después de dejar en la puerta, la máquina toma la siguiente tarea más prioritaria, de cualquier puerta. Con «las reales del día», trabajan solo las máquinas que aparecen en el log (picking 301 y reabastecimiento 305) y cada una solo en las horas en que tuvo movimientos: así se reproducen los turnos y la colación.</p></details>
  <div class="anrow2"><span>Estrategia de picking</span><select id="swEst">${ESTR_ORD.map(e=>`<option value="${e}"${SW.est===e?' selected':''}>${esc(ESTR[e].n)}</option>`).join('')}</select></div>
  <p class="annote">${SW.est==='altura'?'Ninguna máquina queda reservada a un área: cada una toma las líneas que alcanza con su elevación y en pasillos donde cabe; la reach deja lo bajo a un apilador u horquilla libre, y el nivel 1 a la traspaleta.':SW.est==='relevo'?'La reach pickea y deja el pallet en staging al final del pasillo (lado de las puertas); una traspaleta, contrabalanceada, horquilla o apilador lo lleva a la puerta. Si el staging de la bodega se llena, la reach sigue a la puerta.':SW.est==='mixta'?'Combina las dos: reparto por altura y relevo en staging.':'Como opera hoy: cada área con su máquina (regla de abajo) y la reach lleva cada viaje hasta la puerta.'}</p>
+ ${SW.err&&!SW.on?`<div class="anerr">${esc(SW.err)}${SW.src&&SW.src!=='log'?`<button class="anbtn blue" data-a="swlog">▶ Simular el día real ${esc(SW.day)}</button>`:''}</div>`:''}
  <button class="anbtn ${SW.on?'ghost':'blue'}" data-a="swrun">${SW.on?'⟲ Reiniciar simulación':'▶ Iniciar simulación'}</button>
  <button class="anbtn ghost" data-a="swcmp"${SW.cmpRun?' disabled':''}>📊 Comparar las 4 estrategias (${SW.cmpH||2} h, sin física)</button>
  <div id="swCmp">${SW.cmp||''}</div>
@@ -3991,7 +3995,7 @@ function crBar(){
  <div id="anFol" class="anfolc" style="display:${CR.follow>=0?'block':'none'}"></div>
  <p class="annote">También puedes tocar una máquina en el 3D para seguirla.</p>`;
 }
-const MODES=[['wms','Simulación WMS','#38bdf8'],['flota','Flota','#f5b31a'],['ocup','Ocupación','#818cf8'],['calor','Mapa de calor','linear-gradient(90deg,#22c55e,#facc15,#f97316)'],['prop','Propuesta de orden','#34d399'],['inv','Inventario','#facc15']];
+const MODES=[['wms','Simular un día','#38bdf8'],['flota','Flota','#f5b31a'],['ocup','Ocupación','#818cf8'],['calor','Mapa de calor','linear-gradient(90deg,#22c55e,#facc15,#f97316)'],['prop','Propuesta de orden','#34d399'],['inv','Inventario','#facc15']];
 const VIEWS=[['planta','Planta'],['3d','3D'],['iso','Isométrico'],['andenes','Andenes'],['pasillo','Pasillo']];
 function render(){
  const p=$('#anP');if(!p)return;
@@ -4039,8 +4043,9 @@ function onClick(e){
   C().download(`conteo_dia_${inv.dia+1}.csv`,'\ufeff'+rows.map(r=>r.join(';')).join('\n'),'text/csv');return;}
  if(a==='crplay'){CR.play=!CR.play;render();return;}
  if(a==='swcmp'){swComparar();return;}
- if(a==='swrun'){SW.on=true;AN.cranes=false;SW.follow=-1;swClear();SW.play=true;let okI=false;try{okI=swInit();}catch(err){console.error('swInit',err);C().toast('No se pudo iniciar la simulación: '+(err&&err.message||err),9000);}
-  if(okI){AN.minTop=true;C().toast(`Simulando ${fmt(SW.nLines)} ${SW.src&&SW.src!=='log'?'ubicaciones':'líneas'} con ${SW.units.length} máquinas`);}else SW.on=false;render();return;}
+ if(a==='swlog'){SW.src='log';SW.err='';render();setTimeout(()=>{const b=document.querySelector('#anP [data-a="swrun"]');if(b)b.click();},60);return;}
+ if(a==='swrun'){SW.err='';SW.on=true;AN.cranes=false;SW.follow=-1;swClear();SW.play=true;let okI=false;try{okI=swInit();}catch(err){console.error('swInit',err);C().toast('No se pudo iniciar la simulación: '+(err&&err.message||err),9000);}
+  if(okI){AN.minTop=true;C().toast(`Simulando ${fmt(SW.nLines)} ${SW.src&&SW.src!=='log'?'ubicaciones':'líneas'} con ${SW.units.length} máquinas`);}else SW.on=false;render();if(SW.err)setTimeout(()=>{const e=document.querySelector('#anP .anerr');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});},40);return;}
  if(a==='swplay'){if(!SW.on){SW.on=true;AN.cranes=false;swClear();if(!swInit())SW.on=false;}else SW.play=!SW.play;render();return;}
  if(a==='unfollow'){seguir(-1);return;}
  if(a==='fadd'){const F=flota(),t=b.dataset.t,n=F.units.filter(u=>u.tipo===t).length+1;F.units.push({id:TIPOS[t].c+String(n).padStart(2,'0'),tipo:t,cap:TIPOS[t].cap,wh:'',estado:'activa',kor:'',op:''});C().save();render();return;}
@@ -4062,7 +4067,7 @@ function onChange(e){const t=e.target;
  else if(t.id==='swTx'){SW.tx=clamp(+t.value||0,0,300);}
  else if(t.id==='swLib'){SW.lib=t.value;render();}
  else if(t.id==='swFlo'){SW.flo=t.value;}
- else if(t.id==='swSrc'){SW.src=t.value;render();}
+ else if(t.id==='swSrc'){SW.src=t.value;SW.err='';render();}
  else if(t.id==='swMq'){SW.maxMq=clamp(Math.round(+t.value)||4,1,20);}
  else if(t.id==='swArea'){SW.areaRule=t.checked;}
  else if(t.id==='swArm'){SW.arm=t.value;}
