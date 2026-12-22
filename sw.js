@@ -1,5 +1,5 @@
 // Gemelo B-CDMK: guarda la app para usarla sin conexión. Las páginas se muestran desde lo guardado y se actualizan en segundo plano.
-const CACHE='mk-20261222j';
+const CACHE='mk-20261222k';
 const PRE=["/", "/icons/apple-touch-icon.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/manifest.webmanifest", "/picking/", "/plano3d/", "/vendor/three.min.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
