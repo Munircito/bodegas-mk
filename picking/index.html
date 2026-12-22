@@ -2872,7 +2872,8 @@ function build3D(){
  });
  if(PANES.length>1){const A=getWH('MK1'),B=getWH('MK2'),H=Math.max(A.H,B.H)+20;const ptx=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#a5a7a8';c.fillRect(0,0,w,h);for(let k=0;k<900;k++){const v=140+Math.floor(hash('pt'+k)*50);c.fillStyle=`rgba(${v},${v},${v+3},.35)`;c.fillRect(hash('x'+k)*w,hash('y'+k)*h,3,3);}c.strokeStyle='#6f7173';c.lineWidth=3;c.strokeRect(0,0,w,h);});ptx.wrapS=ptx.wrapT=THREE.RepeatWrapping;ptx.repeat.set(PATIO/5,H/5);
   const ptm=new THREE.MeshLambertMaterial({map:ptx});V3.ptm=ptm;
-  const ln=new THREE.Mesh(new THREE.PlaneGeometry(0.25,H),new THREE.MeshBasicMaterial({color:0xcaa20f}));ln.rotation.x=-Math.PI/2;ln.position.set(A.W+PATIO/2,0.03,H/2-10);root.add(ln);
+  {// línea amarilla del eje en tramos de 2 m: así cada tramo baja con el piso del patio (rampa y desnivel) y no queda en el aire
+   const lg=new THREE.PlaneGeometry(0.25,2.02),lm=new THREE.MeshBasicMaterial({color:0xcaa20f});for(let z=-10;z<H-10;z+=2){const ln=new THREE.Mesh(lg,lm);ln.rotation.x=-Math.PI/2;ln.position.set(A.W+PATIO/2,0.03,z+1);root.add(ln);}}
   {const cr=new THREE.Mesh(new THREE.RingGeometry(2.1,2.45,48),new THREE.MeshBasicMaterial({color:0x2f7d4a}));cr.rotation.x=-Math.PI/2;cr.position.set(A.W+PATIO*0.62,0.035,120);root.add(cr);
    [A.W+6.5,A.W+PATIO-6.5].forEach(x=>{const dr=new THREE.Mesh(new THREE.PlaneGeometry(0.5,H-30),new THREE.MeshBasicMaterial({color:0x3a2f2a}));dr.rotation.x=-Math.PI/2;dr.position.set(x,0.03,H/2-10);root.add(dr);});}// rejillas de drenaje
   const pl=label3D('Patio de maniobras',{size:2});pl.position.set(A.W+PATIO/2,2,H/2-10);root.add(pl);papext3D(L,root);}
