@@ -2868,15 +2868,18 @@ function build3D(){
    const lg=new THREE.PlaneGeometry(0.25,2.02),lm=new THREE.MeshBasicMaterial({color:0xcaa20f});for(let z=-10;z<H-10;z+=2){const ln=new THREE.Mesh(lg,lm);ln.rotation.x=-Math.PI/2;ln.position.set(A.W+PATIO/2,0.03,z+1);root.add(ln);}}
   // Romana a la salida del patio (foto del 22-12-2026): pórtico gris oscuro sobre las pistas con letreros «No Pesar», «Romana» y «Salida»,
   // caseta de control bajo el pórtico, plataforma de pesaje en la pista del medio, canaleta con rejilla y conos. Medidas aproximadas.
-  try{const zE=H-10,xR=A.W+PATIO-1,xL=xR-26,zP0=zE-8,zP1=zE-1,hP=5.6,MR={},
+  try{const zE=H-10,xR=A.W+PATIO-0.6,xL=A.W+11.6,zP0=zE-8,zP1=zE-1,hP=5.6,MR={},
     bx=(x,y,z,sx,sy,sz,col)=>{const q=new THREE.Mesh(V3.geo,MR[col]||(MR[col]=new THREE.MeshLambertMaterial({color:col})));q.position.set(x,y,z);q.scale.set(sx,sy,sz);root.add(q);return q;};
    bx((xL+xR)/2,hP,(zP0+zP1)/2,xR-xL,0.35,zP1-zP0,0x2b3138);bx((xL+xR)/2,hP-0.45,zP0,xR-xL,0.9,0.12,0x23282e);
-   [xL+0.3,(xL+xR)/2,xR-0.3].forEach(x=>[zP0+0.4,zP1-0.4].forEach(z=>bx(x,hP/2,z,0.3,hP,0.3,0x1f2937)));
-   [['Salida',xL+4.5],['Romana',(xL+xR)/2-1],['No Pesar',xR-4.5]].forEach(([t,x])=>{bx(x,hP-0.45,zP0-0.08,3.2,0.62,0.06,0x111827);bx(x+1.45,hP-0.45,zP0-0.12,0.28,0.62,0.04,0xfacc15);const lb=label3D(t,{size:0.5,bg:'#111827',color:'#ffffff'});lb.position.set(x,hP-1.25,zP0-0.3);root.add(lb);});
+   [0,1,2,3,4].map(i=>xL+0.3+i*(xR-xL-0.6)/4).forEach(x=>[zP0+0.4,zP1-0.4].forEach(z=>bx(x,hP/2,z,0.3,hP,0.3,0x1f2937)));
+   [['Salida',xL+9],['Romana',(xL+xR)/2+4],['No Pesar',xR-7]].forEach(([t,x])=>{bx(x,hP-0.45,zP0-0.08,3.2,0.62,0.06,0x111827);bx(x+1.45,hP-0.45,zP0-0.12,0.28,0.62,0.04,0xfacc15);const lb=label3D(t,{size:0.5,bg:'#111827',color:'#ffffff'});lb.position.set(x,hP-1.25,zP0-0.3);root.add(lb);});
    // caseta de control
-   bx(xR-8,1.35,zE-4.5,3.2,2.7,3.6,0x30363d);bx(xR-8,1.7,zE-6.33,2.6,1.1,0.06,0x9fb6c8);bx(xR-8,2.75,zE-4.5,3.6,0.15,4.0,0x1f2937);
+   {const xc=((xL+xR)/2+4+xR-7)/2;bx(xc,1.35,zE-4.5,3.2,2.7,3.6,0x30363d);bx(xc,1.7,zE-6.33,2.6,1.1,0.06,0x9fb6c8);bx(xc,2.75,zE-4.5,3.6,0.15,4.0,0x1f2937);}
+   // punto de control: edificio de 2 pisos en el extremo poniente del pórtico (lado MK1), así el control cierra todo el ancho de la entrada
+   {const xa=A.W+0.8,xb=xL,zc=zE-4.5;bx((xa+xb)/2,3.3,zc,xb-xa,6.6,8,0x2a2f36);[1.6,4.8].forEach(y=>bx((xa+xb)/2,y,zc-4.02,xb-xa-1.2,1.1,0.05,0x8fa6b8));bx((xa+xb)/2,6.75,zc,xb-xa+0.4,0.3,8.4,0x1f2328);
+    const lc=label3D('Punto de control',{size:0.8});lc.position.set((xa+xb)/2,8.2,zc);root.add(lc);}
    // plataforma de pesaje (18 x 3,2 m) en la pista del medio
-   const xm=(xL+xR)/2-1;bx(xm,0.09,zE-10,3.3,0.18,18,0x6b7280);bx(xm,0.19,zE-10,3.0,0.02,17.6,0x8b929b);[-1,1].forEach(k=>bx(xm+k*1.72,0.12,zE-10,0.14,0.24,18.2,0xfacc15));
+   const xm=(xL+xR)/2+4;bx(xm,0.09,zE-10,3.3,0.18,18,0x6b7280);bx(xm,0.19,zE-10,3.0,0.02,17.6,0x8b929b);[-1,1].forEach(k=>bx(xm+k*1.72,0.12,zE-10,0.14,0.24,18.2,0xfacc15));
    const lr=label3D('Romana',{size:0.9});lr.position.set(xm,2.6,zE-12);root.add(lr);
    // canaleta con rejilla hacia la salida y conos
    bx(xm-5.2,0.025,zE-30,0.55,0.03,40,0x3b2a22);
