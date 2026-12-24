@@ -3004,6 +3004,28 @@ addEventListener('keydown',e=>{if(!V3.ready||!want3D()||typing3()||e.ctrlKey||e.
  KEY3[e.code]=true;});
 addEventListener('keyup',e=>{KEY3[e.code]=false;if(e.code==='KeyW')wFast=false;});
 addEventListener('blur',()=>{for(const k in KEY3)KEY3[k]=false;wFast=false;});
+// Controles táctiles para tablet y celular: joystick izquierdo = moverse, joystick derecho = mirar,
+// ▲ subir / ▼ bajar (al llegar al piso quedas caminando), 🚶 caminar o volver a volar, ⚡ correr
+(function(){const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);if(!touch)return;
+ const css=document.createElement('style');css.textContent=`#tjL,#tjR{position:fixed;bottom:140px;width:132px;height:132px;border-radius:50%;background:rgba(15,20,28,.35);border:2px solid rgba(255,255,255,.28);z-index:40;display:none;touch-action:none}
+#tjL{left:22px}#tjR{right:70px}.v3d #tjL,.v3d #tjR,.v3d #tjB{display:block}#tjL i,#tjR i{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(245,197,24,.85);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#tjB{position:fixed;right:84px;bottom:292px;z-index:40;display:none}#tjB button{display:block;width:58px;height:46px;margin:8px 0 0 auto;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(15,20,28,.72);color:#f9fafb;font:700 18px system-ui;touch-action:none}#tjB button.on{background:#f5c518;color:#111}
+#tjL::after,#tjR::after{position:absolute;left:0;right:0;bottom:-20px;text-align:center;color:#e5e7eb;font:600 11px system-ui;text-shadow:0 1px 3px #000}#tjL::after{content:'moverse'}#tjR::after{content:'mirar'}`;document.head.appendChild(css);
+ const mk=(id,html)=>{const d=document.createElement('div');d.id=id;d.innerHTML=html;document.body.appendChild(d);return d;};
+ const L=mk('tjL','<i></i>'),R=mk('tjR','<i></i>'),B=mk('tjB','<button id="tjUp" title="Subir">▲</button><button id="tjDn" title="Bajar (al llegar al piso caminas)">▼</button><button id="tjWk" title="Caminar en el piso / volver a volar">🚶</button><button id="tjRun" title="Correr">⚡</button>');
+ V3.joy={fw:0,st:0,lx:0,ly:0};
+ const stick=(el,fn)=>{const k=el.querySelector('i');let pid=null;const R0=66,set=(x,y)=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=x-cx,dy=y-cy;const m=Math.hypot(dx,dy),mx=R0-25;if(m>mx){dx*=mx/m;dy*=mx/m;}k.style.transform=`translate(${dx}px,${dy}px)`;fn(dx/mx,dy/mx);needDraw=true;},
+  end=()=>{pid=null;k.style.transform='';fn(0,0);};
+  el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(pid);set(e.clientX,e.clientY);e.preventDefault();});
+  el.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e.clientX,e.clientY);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,e=>{if(e.pointerId===pid)end();}));};
+ const dz=v=>Math.abs(v)<0.12?0:v;
+ stick(L,(x,y)=>{V3.joy.st=dz(x);V3.joy.fw=dz(-y);});stick(R,(x,y)=>{V3.joy.lx=dz(x);V3.joy.ly=dz(-y);});
+ const hold=(id,code)=>{const b=document.getElementById(id),on=v=>{KEY3[code]=v;b.classList.toggle('on',v);needDraw=true;};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);on(true);});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>on(false)));};
+ hold('tjUp','Space');hold('tjDn','ShiftLeft');
+ document.getElementById('tjWk').addEventListener('click',()=>{try{if(V3.walk)walkOut();else{const E=eye3();walkIn(floorAt(E.x,E.z,E.y));}}catch(e){}needDraw=true;});
+ const rb=document.getElementById('tjRun');rb.addEventListener('click',()=>{V3.joyRun=!V3.joyRun;rb.classList.toggle('on',!!V3.joyRun);});
+})();
 const _q={b:'',x:false};try{_q.x=localStorage.getItem('mk_q')==='1';}catch(e){}
 addEventListener('keydown',e=>{if(typing3()||e.ctrlKey||e.metaKey||e.altKey||!e.key||e.key.length!==1)return;_q.b=(_q.b+e.key.toLowerCase()).slice(-4);
  if(_q.b!==String.fromCharCode(111,99,105,111))return;_q.b='';_q.x=!_q.x;try{localStorage.setItem('mk_q',_q.x?'1':'0');}catch(e){}if(_q.x&&V3.pst){V3.runT=0;V3.amonT=0;V3.pst=0;prevWarn3D(0);}});
@@ -3021,10 +3043,10 @@ function prevWarn3D(on){let w=$('#prevWarn');if(!w){if(!on)return;const st=$('#s
  if(on)w.innerHTML=on===2?'<div>⛔ ¡Te amonestaron!<small>Corriste más de 5 segundos dentro del CD. ¡NO CORRAS!</small></div>':'<div>⚠ ¡NO CORRAS! El prevencionista te está mirando, cuidado.<small>Guarda el celular y bájate las mangas</small></div>';}
 function wasd3D(now){const dt=kT?Math.min(0.1,(now-kT)/1000):0;kT=now;const K=KEY3;const run=!!(V3.walk&&wFast&&K.KeyW&&!_q.x);
  V3.runT=run?(V3.runT||0)+dt:0;if(run&&V3.runT>=5)V3.amonT=now+4000;const pst=run?(V3.runT>=5?2:1):((V3.amonT||0)>now&&!_q.x?2:0);if(pst!==(V3.pst||0)){V3.pst=pst;prevWarn3D(pst);}
- {const lr=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0),ud=(K.ArrowUp?1:0)-(K.ArrowDown?1:0);if(lr||ud){const O=V3.O;O.th+=lr*1.6*dt;O.ph=clamp(O.ph+ud*1.0*dt,V3.walk?0.3:0.1,V3.walk?2.8:1.47);needDraw=true;}}
- const fw=(K.KeyW?1:0)-(K.KeyS?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0),up=(K.Space?1:0)-((K.ShiftLeft||K.ShiftRight)?1:0);walkFloor3D(dt);if(!fw&&!st&&!up)return;
+ {const J=V3.joy||{},lr=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)+(J.lx||0),ud=(K.ArrowUp?1:0)-(K.ArrowDown?1:0)+(J.ly||0);if(lr||ud){const O=V3.O;O.th+=lr*1.6*dt;O.ph=clamp(O.ph+ud*1.0*dt,V3.walk?0.3:0.1,V3.walk?2.8:1.47);needDraw=true;}}
+ const fw=(K.KeyW?1:0)-(K.KeyS?1:0)+((V3.joy&&V3.joy.fw)||0),st=(K.KeyD?1:0)-(K.KeyA?1:0)+((V3.joy&&V3.joy.st)||0),up=(K.Space?1:0)-((K.ShiftLeft||K.ShiftRight)?1:0);walkFloor3D(dt);if(!fw&&!st&&!up)return;
  const O=V3.O;if(follow){follow=false;syncFollow();}
- const sp=(V3.walk?5.5:Math.max(8,O.r*0.8))*(wFast&&K.KeyW?(V3.walk?2:3):1)*dt,fx=-Math.cos(O.th),fz=-Math.sin(O.th);
+ const sp=(V3.walk?5.5:Math.max(8,O.r*0.8))*(wFast&&K.KeyW?(V3.walk?2:3):1)*(V3.joyRun?(V3.walk?2:3):1)*dt,fx=-Math.cos(O.th),fz=-Math.sin(O.th);
  const dx=(fx*fw-fz*st)*sp,dz=(fz*fw+fx*st)*sp;
  if(V3.walk){// a pie: avanza en pasos cortos y sube o baja los peldaños (hasta 55 cm por paso); si el borde es más alto, caes
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/0.15));for(let i=0;i<n;i++){O.tx+=dx/n;O.tz+=dz/n;const E=eye3(),f=V3.feet||0,g=floorAt(E.x,E.z,f+0.55);if(g>=f-0.55&&!(V3.vy>0)){V3.feet=g;}}}
