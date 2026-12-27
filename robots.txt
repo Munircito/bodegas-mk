@@ -1,0 +1,10 @@
+# Gemelo B-CDMK: las herramientas internas no se indexan; solo el inicio y las páginas legales.
+User-agent: *
+Allow: /$
+Allow: /privacidad/
+Allow: /terminos/
+Disallow: /plano3d/
+Disallow: /picking/
+Disallow: /vendor/
+
+Sitemap: https://bodegas-mk.vercel.app/sitemap.xml

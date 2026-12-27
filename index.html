@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es-CL"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gemelo B-CDMK</title>
+<title>Gemelo B-CDMK · Plano 3D y simulación del CD</title>
+<meta name="description" content="Plano 3D de las bodegas MK1 y MK2 y gemelo digital del CD B-CDMK: ubicaciones, picking flow y flota. Funciona sin conexión.">
+<link rel="canonical" href="https://bodegas-mk.vercel.app/">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_CL"><meta property="og:site_name" content="Gemelo B-CDMK">
+<meta property="og:title" content="Gemelo B-CDMK · Plano 3D y simulación del CD"><meta property="og:description" content="Plano 3D de las bodegas MK1 y MK2 y gemelo digital del CD B-CDMK: ubicaciones, picking flow y flota. Funciona sin conexión."><meta property="og:url" content="https://bodegas-mk.vercel.app/">
+<meta property="og:image" content="https://bodegas-mk.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gemelo B-CDMK: plano 3D y simulación del CD B-CDMK">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bodegas-mk.vercel.app/og.png">
+
 <meta name="theme-color" content="#141922">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gemelo B-CDMK">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0d1016;color:#e7eaf0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -15,19 +23,22 @@ a.card:active{transform:scale(.99);border-color:#f5b31a}
 .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px}
 .c1{background:linear-gradient(135deg,#f5b31a,#e07b12)}.c2{background:linear-gradient(135deg,#3b82f6,#22d3ee)}
 a.card b{display:block;font-size:17px}a.card span{color:#93a0b4;font-size:13px}
-.go{margin-left:auto;color:#64748b;font-size:22px}
+.go{margin-left:auto;color:#94a3b8;font-size:22px}
 .note{color:#93a0b4;font-size:12.5px;background:#141922;border:1px dashed #283041;border-radius:12px;padding:10px 12px}
 #inst{display:none;width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;color:#1a1405;background:#f5b31a}
 #ios{display:none}
-.st{color:#64748b;font-size:12px;text-align:center}
+.st{color:#94a3b8;font-size:12px;text-align:center}
+.legal{text-align:center;font-size:12.5px;color:#94a3b8}.legal a{color:#7cc4f5}
+a:focus-visible,button:focus-visible{outline:2px solid #f5b31a;outline-offset:2px}
 </style></head><body><main>
-<div class="top"><img src="/icons/icon-192.png" alt=""><div><b>Gemelo B-CDMK</b><span>CD B-CDMK · MK1 y MK2</span></div></div>
-<a class="card" href="/plano3d/"><div class="ic c1">🗺</div><div><b>Plano 3D MK</b><span>Bodegas, PAPEXT, lona y ubicaciones mapeadas</span></div><div class="go">›</div></a>
-<a class="card" href="/picking/"><div class="ic c2">🚜</div><div><b>Gemelo CD MK</b><span>Simulación del CD: días reales, flota y picking flow</span></div><div class="go">›</div></a>
+<div class="top"><img src="/icons/icon-192.png" alt="" width="48" height="48"><div><b>Gemelo B-CDMK</b><span>CD B-CDMK · MK1 y MK2</span></div></div>
+<a class="card" href="/plano3d/"><div class="ic c1" aria-hidden="true">🗺</div><div><b>Plano 3D MK</b><span>Bodegas, PAPEXT, lona y ubicaciones mapeadas</span></div><div class="go" aria-hidden="true">›</div></a>
+<a class="card" href="/picking/"><div class="ic c2" aria-hidden="true">🚜</div><div><b>Gemelo CD MK</b><span>Simulación del CD: días reales, flota y picking flow</span></div><div class="go" aria-hidden="true">›</div></a>
 <button id="inst">⬇ Instalar como app</button>
 <div class="note" id="ios">En iPhone: toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</div>
 <div class="note">Tus cambios (ediciones del plano, mapeos, picking flow) se guardan en este teléfono. El asistente por voz y la nube de Claude solo funcionan dentro de Claude.</div>
-<div class="st" id="st"></div>
+<div class="st" id="st" role="status"></div>
+<nav class="legal" aria-label="Información legal"><a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos y condiciones</a></nav>
 </main>
 <script>
 var dp;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('inst').style.display='block';});
@@ -52,4 +63,5 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then
  revisar();setInterval(revisar,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisar();});addEventListener('online',revisar);
 })();
 </script>
+<script src="/aviso.js" defer></script>
 </body></html>
